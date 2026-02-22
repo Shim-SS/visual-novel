@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>蒼穹のキスマーク ～禁断の恋～</title>
+    <meta name="description" content="BLビジュアルノベルゲーム - 蒼穹のキスマーク">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@300;400;500;700;900&family=Noto+Serif+JP:wght@400;700&family=Cinzel:wght@400;700;900&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <!-- パーティクル背景 -->
+    <canvas id="particleCanvas"></canvas>
+
+    <!-- タイトル画面 -->
+    <div id="titleScreen" class="screen active">
+        <div class="title-overlay"></div>
+        <div class="title-content">
+            <div class="title-decoration top-dec"></div>
+            <h1 class="game-title">
+                <span class="title-sub">蒼穹の</span>
+                <span class="title-main">キスマーク</span>
+                <span class="title-sub2">～禁断の恋～</span>
+            </h1>
+            <div class="title-decoration bottom-dec"></div>
+            <div class="title-menu">
+                <button id="btnStart" class="menu-btn" onclick="startGame()">
+                    <span class="btn-icon">▶</span>
+                    <span class="btn-text">はじめから</span>
+                </button>
+                <button id="btnContinue" class="menu-btn" onclick="continueGame()">
+                    <span class="btn-icon">↻</span>
+                    <span class="btn-text">つづきから</span>
+                </button>
+                <button id="btnGallery" class="menu-btn" onclick="openGallery()">
+                    <span class="btn-icon">◇</span>
+                    <span class="btn-text">ギャラリー</span>
+                </button>
+                <button id="btnSettings" class="menu-btn" onclick="openSettings()">
+                    <span class="btn-icon">⚙</span>
+                    <span class="btn-text">設定</span>
+                </button>
+            </div>
+            <p class="title-warning">※このゲームは18歳以上を対象としています</p>
+        </div>
+
+        <!-- タイトル画面のキャラクターシルエット -->
+        <div class="title-characters">
+            <div class="title-char left-char" id="titleCharLeft"></div>
+            <div class="title-char right-char" id="titleCharRight"></div>
+        </div>
+    </div>
+
+    <!-- 年齢確認画面 -->
+    <div id="ageVerifyScreen" class="screen">
+        <div class="age-verify-modal">
+            <div class="modal-glow"></div>
+            <h2>年齢確認</h2>
+            <p>このゲームには成人向けの内容が含まれています。<br>あなたは18歳以上ですか？</p>
+            <div class="age-buttons">
+                <button id="btnAgeYes" class="age-btn yes" onclick="verifyAge(true)">はい（18歳以上）</button>
+                <button id="btnAgeNo" class="age-btn no" onclick="verifyAge(false)">いいえ</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ゲーム画面 -->
+    <div id="gameScreen" class="screen">
+        <!-- 背景 -->
+        <div id="gameBackground" class="game-bg">
+            <div class="bg-overlay"></div>
+        </div>
+
+        <!-- キャラクター表示エリア -->
+        <div id="characterArea" class="character-area">
+            <div id="charLeft" class="character-slot left"></div>
+            <div id="charCenter" class="character-slot center"></div>
+            <div id="charRight" class="character-slot right"></div>
+        </div>
+
+        <!-- CG表示 -->
+        <div id="cgOverlay" class="cg-overlay hidden">
+            <div id="cgImage" class="cg-image"></div>
+        </div>
+
+        <!-- テキストウィンドウ -->
+        <div id="textWindow" class="text-window">
+            <div class="text-window-bg"></div>
+            <div class="text-content">
+                <div id="speakerName" class="speaker-name"></div>
+                <div id="dialogueText" class="dialogue-text"></div>
+            </div>
+            <div class="text-controls">
+                <button id="btnAuto" class="ctrl-btn" onclick="toggleAuto()" title="オート">AUTO</button>
+                <button id="btnSkip" class="ctrl-btn" onclick="toggleSkip()" title="スキップ">SKIP</button>
+                <button id="btnLog" class="ctrl-btn" onclick="openLog()" title="ログ">LOG</button>
+                <button id="btnSave" class="ctrl-btn" onclick="openSaveScreen()" title="セーブ">SAVE</button>
+                <button id="btnLoad" class="ctrl-btn" onclick="openLoadScreen()" title="ロード">LOAD</button>
+                <button id="btnConfig" class="ctrl-btn" onclick="openSettings()" title="設定">CONFIG</button>
+            </div>
+            <div class="click-indicator" id="clickIndicator">▼</div>
+        </div>
+
+        <!-- 選択肢画面 -->
+        <div id="choiceOverlay" class="choice-overlay hidden">
+            <div id="choiceContainer" class="choice-container"></div>
+        </div>
+
+        <!-- 好感度表示 -->
+        <div id="affectionDisplay" class="affection-display hidden">
+            <div class="affection-popup">
+                <span id="affectionIcon" class="affection-icon">💕</span>
+                <span id="affectionText" class="affection-text"></span>
+            </div>
+        </div>
+    </div>
+
+    <!-- 設定画面 -->
+    <div id="settingsScreen" class="screen">
+        <div class="settings-panel">
+            <h2 class="settings-title">設定</h2>
+            <div class="settings-group">
+                <label>テキスト速度</label>
+                <input type="range" id="textSpeed" min="1" max="10" value="5" class="slider">
+            </div>
+            <div class="settings-group">
+                <label>オート速度</label>
+                <input type="range" id="autoSpeed" min="1" max="10" value="5" class="slider">
+            </div>
+            <div class="settings-group">
+                <label>BGM音量</label>
+                <input type="range" id="bgmVolume" min="0" max="100" value="70" class="slider">
+            </div>
+            <div class="settings-group">
+                <label>SE音量</label>
+                <input type="range" id="seVolume" min="0" max="100" value="80" class="slider">
+            </div>
+            <div class="settings-group">
+                <label>全画面表示</label>
+                <button class="toggle-btn" id="fullscreenToggle" onclick="toggleFullscreen()">OFF</button>
+            </div>
+            <button class="back-btn" onclick="closeSettings()">戻る</button>
+        </div>
+    </div>
+
+    <!-- ログ画面 -->
+    <div id="logScreen" class="screen">
+        <div class="log-panel">
+            <h2 class="log-title">バックログ</h2>
+            <div id="logContent" class="log-content"></div>
+            <button class="back-btn" onclick="closeLog()">閉じる</button>
+        </div>
+    </div>
+
+    <!-- セーブ/ロード画面 -->
+    <div id="saveLoadScreen" class="screen">
+        <div class="save-load-panel">
+            <h2 id="saveLoadTitle" class="save-load-title">セーブ</h2>
+            <div class="save-slots" id="saveSlots"></div>
+            <button class="back-btn" onclick="closeSaveLoad()">閉じる</button>
+        </div>
+    </div>
+
+    <!-- ギャラリー画面 -->
+    <div id="galleryScreen" class="screen">
+        <div class="gallery-panel">
+            <h2 class="gallery-title">ギャラリー</h2>
+            <div class="gallery-tabs">
+                <button class="tab-btn active" onclick="switchGalleryTab('cg')">CG</button>
+                <button class="tab-btn" onclick="switchGalleryTab('ending')">エンディング</button>
+            </div>
+            <div id="galleryContent" class="gallery-content"></div>
+            <button class="back-btn" onclick="closeGallery()">閉じる</button>
+        </div>
+    </div>
+
+    <!-- トランジション -->
+    <div id="transitionOverlay" class="transition-overlay"></div>
+
+    <script src="characters.js"></script>
+    <script src="story.js"></script>
+    <script src="engine.js"></script>
+</body>
+</html>
